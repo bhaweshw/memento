@@ -34,14 +34,21 @@ import kotlinx.coroutines.sync.withLock
 
 const val OPEN_SCREEN = "app.capsule.focus.OPEN_SCREEN"
 
-enum class Screen(val label: String) { TODAY("Today"), FOCUS("Focus"), GOALS("Goals"), INSIGHTS("Insights") }
+enum class Screen(val label: String, val inNav: Boolean = true) {
+    TODAY("Today"),
+    DUEL("Duel"),
+    GOALS("Goals"),
+    RANKS("Ranks"),
+    INSIGHTS("Insights"),
+    FOCUS("Round", inNav = false),
+}
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<CapsuleViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val ink = android.graphics.Color.rgb(16, 18, 25)
+        val ink = android.graphics.Color.rgb(10, 10, 11)
         enableEdgeToEdge(SystemBarStyle.dark(ink), SystemBarStyle.dark(ink))
         route(intent)
         setContent { CapsuleApp(model) }

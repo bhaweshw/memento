@@ -42,6 +42,7 @@ data class DailySnapshot(
     val date: LocalDate,
     val settings: PlanSettings,
     val plan: DayPlan?,
+    val plans: List<DayPlan> = emptyList(),
     val work: Map<LocalDate, DailyProgress>,
     val streak: Int,
     val goals: List<Goal>,
@@ -114,6 +115,7 @@ class CapsuleRepository(context: Context) {
             date = date,
             settings = settings,
             plan = currentPlan,
+            plans = plans,
             work = work,
             streak = qualityStreak(today(now), plans.map {
                 WorkDay(LocalDate.parse(it.date), it.minimumMs, it.rest)

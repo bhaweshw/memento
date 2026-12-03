@@ -14,6 +14,19 @@ fun durationLabel(ms: Long): String {
     }
 }
 
+fun durationPaddedLabel(ms: Long): String {
+    val minutes = ms.coerceAtLeast(0) / MINUTE_MS
+    val hours = minutes / 60
+    val remainder = minutes % 60
+    return if (hours == 0L) "${minutes}m"
+    else "${hours}h ${remainder.toString().padStart(2, '0')}m"
+}
+
+fun colonDurationLabel(ms: Long): String {
+    val minutes = ms.coerceAtLeast(0) / MINUTE_MS
+    return String.format(Locale.ROOT, "%d:%02d", minutes / 60, minutes % 60)
+}
+
 fun timerLabel(ms: Long, roundUp: Boolean): String {
     val seconds = (ms.coerceAtLeast(0) + if (roundUp) 999 else 0) / 1_000
     val minutes = seconds / 60

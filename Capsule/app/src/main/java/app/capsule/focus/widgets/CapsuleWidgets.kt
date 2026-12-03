@@ -88,12 +88,12 @@ private fun timerView(context: Context, state: DailySnapshot, now: ClockSample):
     val running = focus?.startedElapsedMs != null && reading?.interrupted == false && !reading.expired
     val liveDisplay = running && focus?.plannedMs == null
     val openTimer = activity(context, Screen.FOCUS)
-    return views(context, "Focus timer").apply {
+    return views(context, "Arena round").apply {
         setOnClickPendingIntent(R.id.widget_root, openTimer)
         if (reading == null) {
-            setTextViewText(R.id.widget_value, if (!state.settings.setupComplete) "Set up Capsule" else "Ready to focus")
-            setTextViewText(R.id.widget_detail, if (state.settings.setupComplete) "Start your next target" else "Choose a work plan")
-            bindButton(this, "Start", if (state.settings.setupComplete) action(context, START) else openTimer)
+            setTextViewText(R.id.widget_value, if (!state.settings.setupComplete) "SET YOUR LINE" else "READY TO ATTACK")
+            setTextViewText(R.id.widget_detail, if (state.settings.setupComplete) (state.nextTarget?.title ?: "25m focus round") else "Enter the arena")
+            bindButton(this, if (state.settings.setupComplete) "Attack" else "Setup", if (state.settings.setupComplete) action(context, START) else openTimer)
         } else {
             setViewVisibility(R.id.widget_chronometer, if (liveDisplay) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.widget_value, if (liveDisplay) View.GONE else View.VISIBLE)
@@ -102,19 +102,19 @@ private fun timerView(context: Context, state: DailySnapshot, now: ClockSample):
             } else {
                 val value = if (running) {
                     val end = Instant.ofEpochMilli(now.wallMs + reading.displayMs).atZone(ZoneId.systemDefault())
-                    "Ends ${end.format(DateTimeFormatter.ofPattern("HH:mm"))}"
+                    "ENDS ${end.format(DateTimeFormatter.ofPattern("HH:mm"))}"
                 } else timerLabel(reading.displayMs, reading.limitMs != null)
                 setTextViewText(R.id.widget_value, value)
             }
             val detail = when {
                 reading.interrupted -> "Interrupted"
-                reading.expired -> "Ready to finish"
-                running -> "Running"
+                reading.expired -> "Round taken · call outcome"
+                running -> "Round live"
                 else -> "Paused"
             }
             setTextViewText(R.id.widget_detail, detail)
             when {
-                reading.expired -> bindButton(this, "Open", openTimer)
+                reading.expired -> bindButton(this, "Call outcome", openTimer)
                 running -> bindButton(this, "Pause", action(context, PAUSE))
                 else -> bindButton(this, "Resume", action(context, RESUME))
             }
@@ -124,16 +124,16 @@ private fun timerView(context: Context, state: DailySnapshot, now: ClockSample):
 
 private fun capsuleView(context: Context, state: DailySnapshot): RemoteViews {
     val openToday = activity(context, Screen.TODAY)
-    return views(context, "Daily capsule").apply {
+    return views(context, "Arena score").apply {
         setOnClickPendingIntent(R.id.widget_root, openToday)
         val plan = state.plan
-        setTextViewText(R.id.widget_value, if (plan == null) "Set up Capsule" else durationLabel(state.workedMs))
+        setTextViewText(R.id.widget_value, if (plan == null) "SET YOUR LINE" else durationLabel(state.workedMs))
         setTextViewText(
             R.id.widget_detail,
             when {
-                plan == null -> "Choose a work plan"
-                plan.rest -> "Rest day"
-                else -> "${durationLabel(plan.minimumMs)} daily minimum"
+                plan == null -> "Choose your daily target"
+                plan.rest -> "Rest day · streak holds"
+                else -> "The line: ${durationLabel(plan.minimumMs)}"
             },
         )
         if (plan != null && !plan.rest) {
@@ -150,28 +150,28 @@ private fun reminderView(context: Context, state: DailySnapshot, now: ClockSampl
     val pace = state.pace(now)
     val target = state.nextTarget
     val behind = pace?.isBehind == true && state.active == null
-    return views(context, "Next action").apply {
+    return views(context, "Next fight").apply {
         setOnClickPendingIntent(R.id.widget_root, openToday)
         setTextViewText(
             R.id.widget_value,
             when {
-                !state.settings.setupComplete -> "Set up Capsule"
-                state.active != null -> "Session underway"
-                state.plan?.rest == true -> "Rest day"
-                behind -> "${durationLabel(pace?.gapMs ?: 0)} behind pace"
-                target?.highStakes == true -> "High-stakes target"
-                else -> "Ready when you are"
+                !state.settings.setupComplete -> "SET YOUR LINE"
+                state.active != null -> "ROUND LIVE"
+                state.plan?.rest == true -> "REST DAY"
+                behind -> "${durationLabel(pace?.gapMs ?: 0)} BEHIND"
+                target?.highStakes == true -> "HIGH STAKES"
+                else -> "ON PACE"
             },
         )
         val detail = when {
-            state.active != null -> "Open your focus timer"
+            state.active != null -> "Open your active round"
             state.plan?.rest == true -> "Pace checks are paused"
-            behind && (pace?.remainingWorkMs ?: 0) >= MINUTE_MS -> "Pick a focus block that fits"
-            target != null -> "${target.plannedMinutes}m next target"
-            else -> "See your plan"
+            behind && (pace?.remainingWorkMs ?: 0) >= MINUTE_MS -> "One ${minOf(target?.plannedMinutes ?: 25, 25)}m block cuts the gap"
+            target != null -> "${target.plannedMinutes}m · ${target.title}"
+            else -> "Open Arena"
         }
         setTextViewText(R.id.widget_detail, detail)
-        bindButton(this, "Review", if (state.active != null) activity(context, Screen.FOCUS) else openToday)
+        bindButton(this, if (state.active != null) "Open" else "Attack", if (state.active != null) activity(context, Screen.FOCUS) else openToday)
     }
 }
 

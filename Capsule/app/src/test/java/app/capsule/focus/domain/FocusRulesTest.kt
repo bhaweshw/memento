@@ -75,6 +75,61 @@ class FocusRulesTest {
         assertEquals(60 * MINUTE_MS, slices.last().durationMs)
     }
 
+    @Test fun arenaScoreRounds170Of324To52PercentAndDetectsReachability() {
+        val score = computeArenaScore(
+            workedMs = 170 * MINUTE_MS,
+            minimumMs = 324 * MINUTE_MS,
+            scaleMs = 360 * MINUTE_MS,
+            remainingWorkMs = 180 * MINUTE_MS,
+            rest = false,
+        )
+        assertEquals(52, score.percentOfMinimum)
+        assertEquals(47, score.percentOfBest)
+        assertEquals(154 * MINUTE_MS, score.gapToMinimumMs)
+        assertEquals(7, score.blocksNeeded)
+        assertEquals(ArenaDayStatus.REACHABLE, score.status)
+
+        val outOfReach = computeArenaScore(
+            workedMs = 170 * MINUTE_MS,
+            minimumMs = 324 * MINUTE_MS,
+            scaleMs = 360 * MINUTE_MS,
+            remainingWorkMs = 90 * MINUTE_MS,
+            rest = false,
+        )
+        assertEquals(ArenaDayStatus.OUT_OF_REACH, outOfReach.status)
+    }
+
+    @Test fun goalHealthPowerHoursAndWeeklyLeakUseRealHistory() {
+        assertNull(computeGoalHealth(emptyList()))
+        assertEquals(67, computeGoalHealth(listOf(GoalTargetInput(50, true), GoalTargetInput(25, false))))
+
+        val zone = ZoneId.of("UTC")
+        val twoPm = Instant.parse("2026-12-02T14:30:00Z").toEpochMilli()
+        val tenAm = Instant.parse("2026-12-02T10:30:00Z").toEpochMilli()
+        val power = computePowerHours(
+            listOf(
+                SessionSample(twoPm, 45 * MINUTE_MS, meaningful = true),
+                SessionSample(tenAm, 60 * MINUTE_MS, meaningful = false),
+            ),
+            zone,
+        )
+        assertEquals("12 PM–2 PM", power?.label)
+
+        val mon = wed.minusDays(2)
+        val tue = wed.minusDays(1)
+        val plans = listOf(
+            WorkDay(mon, 200 * MINUTE_MS, false),
+            WorkDay(tue, 200 * MINUTE_MS, false),
+        )
+        val progress = mapOf(
+            mon to day(mon, 210),
+            tue to day(tue, 120),
+        )
+        val leak = findWeeklyLeak(wed, plans, progress)
+        assertEquals(tue, leak?.date)
+        assertEquals(80 * MINUTE_MS, leak?.shortfallMs)
+    }
+
     private fun day(date: LocalDate, minutes: Int, meaningful: Boolean = true) =
         DailyProgress(date, minutes * MINUTE_MS, meaningful)
 }

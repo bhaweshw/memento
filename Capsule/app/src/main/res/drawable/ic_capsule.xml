@@ -2,11 +2,11 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="48dp" android:height="48dp"
     android:viewportWidth="48" android:viewportHeight="48">
-    <path android:fillColor="#181C26" android:pathData="M0,0h48v48h-48z"/>
-    <path android:strokeColor="#FFA58D" android:strokeWidth="2.8"
-        android:pathData="M24,7a10,10 0,0 1,10 10v14a10,10 0,0 1,-20 0v-14a10,10 0,0 1,10 -10z"/>
-    <path android:fillColor="#FFA58D"
-        android:pathData="M17,24h14v7a7,7 0,0 1,-14 0z"/>
-    <path android:strokeColor="#D7F890" android:strokeWidth="2"
-        android:pathData="M11,18h26"/>
+    <path android:fillColor="#0A0A0B" android:pathData="M0,0h48v48h-48z"/>
+    <path android:fillColor="#121214" android:strokeColor="#2A2A2E" android:strokeWidth="2"
+        android:pathData="M4,4h40v40h-40z"/>
+    <path android:fillColor="#D7FF1F"
+        android:pathData="M14,22h20v14h-20z"/>
+    <path android:strokeColor="#FF3B28" android:strokeWidth="3"
+        android:pathData="M10,16h28"/>
 </vector>
